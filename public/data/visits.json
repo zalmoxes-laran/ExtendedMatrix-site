@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-02T01:28:52Z",
+  "fetched_at": "2026-12-03T06:28:08Z",
   "range": {
     "start": "2026-06-02",
-    "end": "2026-12-02"
+    "end": "2026-12-03"
   },
-  "total": 7784,
-  "total_events": 1703,
+  "total": 7825,
+  "total_events": 1711,
   "countries": [
     {
       "code": "IT",
       "name": "Italy",
-      "count": 3373
+      "count": 3404
     },
     {
       "code": "US",
       "name": "United States",
-      "count": 949
+      "count": 951
     },
     {
       "code": "ES",
       "name": "Spain",
-      "count": 700
+      "count": 707
     },
     {
       "code": "MX",
