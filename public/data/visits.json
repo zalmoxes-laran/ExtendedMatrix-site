@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-16T01:58:56Z",
+  "fetched_at": "2026-12-16T16:47:57Z",
   "range": {
     "start": "2026-06-02",
     "end": "2026-12-16"
@@ -11,12 +11,12 @@
     {
       "code": "IT",
       "name": "Italy",
-      "count": 3620
+      "count": 3624
     },
     {
       "code": "US",
       "name": "United States",
-      "count": 978
+      "count": 979
     },
     {
       "code": "ES",
@@ -46,12 +46,12 @@
     {
       "code": "DE",
       "name": "Germany",
-      "count": 145
+      "count": 151
     },
     {
       "code": "BE",
       "name": "Belgium",
-      "count": 138
+      "count": 139
     },
     {
       "code": "FR",
@@ -66,7 +66,7 @@
     {
       "code": "SG",
       "name": "Singapore",
-      "count": 111
+      "count": 112
     },
     {
       "code": "AT",
