@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-17T12:32:18Z",
+  "fetched_at": "2026-12-18T12:07:39Z",
   "range": {
     "start": "2026-06-02",
-    "end": "2026-12-17"
+    "end": "2026-12-18"
   },
-  "total": 8214,
-  "total_events": 1760,
+  "total": 8287,
+  "total_events": 1777,
   "countries": [
     {
       "code": "IT",
       "name": "Italy",
-      "count": 3635
+      "count": 3656
     },
     {
       "code": "US",
       "name": "United States",
-      "count": 980
+      "count": 981
     },
     {
       "code": "ES",
       "name": "Spain",
-      "count": 729
+      "count": 734
     },
     {
       "code": "MX",
@@ -39,14 +39,14 @@
       "count": 179
     },
     {
+      "code": "DE",
+      "name": "Germany",
+      "count": 167
+    },
+    {
       "code": "PT",
       "name": "Portugal",
       "count": 157
-    },
-    {
-      "code": "DE",
-      "name": "Germany",
-      "count": 151
     },
     {
       "code": "BE",
@@ -61,17 +61,17 @@
     {
       "code": "GR",
       "name": "Greece",
-      "count": 118
+      "count": 120
     },
     {
       "code": "SG",
       "name": "Singapore",
-      "count": 112
+      "count": 113
     },
     {
       "code": "AT",
       "name": "Austria",
-      "count": 97
+      "count": 105
     },
     {
       "code": "SE",
@@ -96,12 +96,12 @@
     {
       "code": "BR",
       "name": "Brazil",
-      "count": 63
+      "count": 65
     },
     {
       "code": "IN",
       "name": "India",
-      "count": 56
+      "count": 57
     },
     {
       "code": "NL",
