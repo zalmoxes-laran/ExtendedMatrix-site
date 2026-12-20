@@ -1,0 +1,23 @@
+{
+  "_note": "written by scripts/sync-profiles.mjs from em-profiles (profiles/*/data/profile.json); never edit by hand",
+  "profiles": [
+    {
+      "id": "geofisica",
+      "version": "0.1.1",
+      "scope": "community",
+      "scope_declared": true
+    },
+    {
+      "id": "quote",
+      "version": "0.1.1",
+      "scope": "community",
+      "scope_declared": true
+    },
+    {
+      "id": "starc",
+      "version": "0.4.5",
+      "scope": "project",
+      "scope_declared": true
+    }
+  ]
+}

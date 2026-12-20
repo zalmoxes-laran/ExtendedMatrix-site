@@ -10,10 +10,12 @@
     "preview": "astro preview",
     "astro": "astro",
     "sync:addons": "node scripts/sync-addons.mjs",
-    "predev": "npm run sync:addons",
-    "prebuild": "npm run sync:addons",
+    "sync:profiles": "node scripts/sync-profiles.mjs",
+    "predev": "npm run sync:addons && npm run sync:profiles",
+    "prebuild": "npm run sync:addons && npm run sync:profiles",
     "check:coherence": "node scripts/check-coherence.mjs",
     "check:em-path": "node scripts/check-em-path.mjs",
+    "check:profiles": "node scripts/check-profiles.mjs",
     "postbuild": "node scripts/site-bar.mjs"
   },
   "dependencies": {
