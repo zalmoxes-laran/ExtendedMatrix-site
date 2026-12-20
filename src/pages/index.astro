@@ -1,7 +1,7 @@
 ---
 /**
  * Home. Eight sections in reading order (audit H4):
- *   thesis (a real matrix) → reading key → three doors → four views →
+ *   thesis (a real matrix) → reading key → doors by intention → four views →
  *   projects → release status → standards & the long run → cite & reuse → news.
  * One ochre action per view. Numbers and states come from the manifest.
  */
@@ -87,11 +87,11 @@ const foundation = (await getCollection('versions')).find((v) => v.data.flagPape
     </div>
   </div>
 
-  <!-- 3 · three doors -->
+  <!-- 3 · the doors by intention (MICRO-PT87) -->
   <section class="sec">
     <div class="container">
-      <span class="tag">Three ways in</span>
-      <h2>Start from the work you already do.</h2>
+      <span class="tag">Ways in</span>
+      <h2>What do you want to do?</h2>
       <Doors />
       <p class="sec__after">Not sure which door? <a href={`${B}/find-your-path/`}>Find your path</a> in three questions.</p>
     </div>

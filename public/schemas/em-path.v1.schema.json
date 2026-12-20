@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://extendedmatrix.org/schemas/em-path.v1.schema.json",
+  "$comment": "MICRO-PT87 (20 Dec 2026). The path file .empath.json written by «Find your path» (extendedmatrix.org) and read by EMStudio 1.6 (frontend/src/em-path.ts, MICRO-PT86). The ids are those of src/data/paths.ts on the site and of em-path.ts in EMStudio, and of header.em_path in the em.json 1.1 schema. Dedicated to the public domain (CC0 1.0).",
+  "title": "em-path 1 — a path of Extended Matrix (door and materials)",
+  "description": "A small file that carries the door a person chose (what they want to do) and the materials they said they have, from the site to EMStudio, which opens «What do you have already?» with the ticks set. It says nothing about any graph. Readers drop material ids they do not know and say so; a file with another kind, a newer version or an unknown door is refused.",
+  "type": "object",
+  "required": ["kind", "version", "door"],
+  "properties": {
+    "kind": { "const": "em-path" },
+    "version": { "type": "integer", "const": 1 },
+    "door": {
+      "description": "The intention: one of the seven doors shared by the site and EMStudio.",
+      "enum": ["document-excavation", "reconstruct", "work-with-sources", "start-from-hdt", "bring-in-data", "publish-and-tell", "inspect"]
+    },
+    "have": {
+      "description": "The materials, in the order of the shared vocabulary, each once. The last three need a community profile.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["written-sources", "drawings", "photos", "3d-survey", "tabular", "remote-sensing", "gis", "existing-em-graph", "cad", "hdt", "geophysics-data", "surface-degradation", "imaging-data"]
+      }
+    },
+    "from": {
+      "description": "Where the path was chosen (the site writes extendedmatrix.org/find-your-path).",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

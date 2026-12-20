@@ -1,8 +1,9 @@
 ---
 /**
- * Start here (audit S1): one page with the three doors, the fourth for
- * whoever leads a project, and the guided path as the next step. The
- * doors are the same component the home page uses.
+ * Start here (MICRO-PT87): the doors by intention — the seven EMStudio opens
+ * with, plus «I build tools» — each with its own page and two tracks; the
+ * team roles for whoever leads a project (no longer a way in); the guided
+ * path as the next step. The doors are the same component the home uses.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Doors from '../components/Doors.astro';
@@ -10,25 +11,25 @@ import Glyph from '../components/Glyph.astro';
 const B = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<BaseLayout title="Start here" description="Pick the door that matches your work: archaeologist, 3D modeller or developer, plus the team roles for whoever leads a project.">
+<BaseLayout title="Start here" description="What do you want to do? Document an excavation, reconstruct, work with sources, start from an HDT, bring in data, publish and tell, inspect a graph, or build tools: each door with the stable 1.5 path and the 1.6 preview.">
   <section class="sh">
     <div class="container">
       <span class="tag">Start here</span>
-      <h1>Pick the door that matches your work.</h1>
-      <p class="sub">Extended Matrix is a method (the formal language), a framework (open-source tools) and a community. Each door leads to the first three things to do.</p>
+      <h1>What do you want to do?</h1>
+      <p class="sub">Extended Matrix is a formal language for knowledge graphs in time, a framework of open-source tools and a community. Each door leads to the first three things to do: on the stable 1.5 line, and on the 1.6 preview with EMStudio in alpha. Dashed doors exist only in 1.6.</p>
       <Doors />
       <div class="lead4">
         <div class="lead4__g"><Glyph name="br" w={22} h={22} /></div>
         <div>
           <h2>Leading a project or a team?</h2>
-          <p>EM projects combine <strong>eight professional figures</strong>: stratigrapher, source hunter, survey specialist, IT specialist, EM drawer, basic and advanced modeller, storyteller. Most teams cover them with two or three people wearing several hats. Naming the figures is what lets a project grow beyond a single researcher.</p>
+          <p>Every door says <em>who does this</em>. EM projects combine <strong>eight professional figures</strong>: stratigrapher, source hunter, survey specialist, IT specialist, EM drawer, basic and advanced modeller, storyteller. Most teams cover them with two or three people wearing several hats. Naming the figures is what lets a project grow beyond a single researcher.</p>
           <a href={`${B}/personas/`}>See the eight team roles <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="path">
         <div>
           <h2>Not sure yet?</h2>
-          <p>Tell us what you have (written sources, drawings, photos, a 3D survey, tables) and what you want to obtain: the guided path shows the tools and the steps.</p>
+          <p>Tell us what you have (written sources, drawings, photos, a 3D survey, tables, an HDT) and what you want to do: the guided path shows the tools and the steps, and gives you a file that opens the same path in EMStudio.</p>
         </div>
         <a href={`${B}/find-your-path/`} class="btn btn-gold">Find your path</a>
       </div>

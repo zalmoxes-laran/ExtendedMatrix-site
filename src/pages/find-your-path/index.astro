@@ -1,11 +1,22 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DOORS, MATERIALS, LEGACY_GOALS, EM_PATH } from '../../data/paths';
+import { tracks } from '../../lib/tracks';
 const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+// MICRO-PT87 · the goals ARE the intentions (the doors of the site and of
+// EMStudio, same ids; «I build tools» is not a goal), the materials are the
+// shared vocabulary: both from src/data/paths.ts.
+const FYP_GOALS = DOORS.filter((d) => d.id !== 'developers')
+  .map((d) => ({ id: d.id, title: d.title, desc: d.desc, status: d.only16 ? 'preview' : 'stable' }));
+const FYP_MATERIALS = MATERIALS.map((m) => ({ ...m }));
+const T = await tracks();
+const FYP_PREVIEW = `${T.preview.version} preview`;
+const FYP_PATH = { ...EM_PATH, studio: `EMStudio ${T.preview.version} ${T.preview.phase}` };
 ---
 
 <BaseLayout
   title="Find your path"
-  description="Pick the materials you have (drawings, photos, 3D survey, GIS, written sources) and the outcome you want (publication, anastylosis, data curation). The picker maps your project to the Extended Matrix workflow."
+  description="Pick the materials you have (drawings, photos, 3D survey, GIS, written sources, an HDT) and what you want to do (document, reconstruct, work with sources, publish and tell…). The picker maps your project to the Extended Matrix workflow and gives you a file that opens the same path in EMStudio."
 >
   <section class="find-your-path">
     <div class="fyp-container">
@@ -74,7 +85,7 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
 
         <div class="actions">
           <span class="selection-count" id="materialsCount">0 selected</span>
-          <button class="btn-fyp btn-fyp--primary" id="toStep2" disabled>Next: pick goals →</button>
+          <button class="btn-fyp btn-fyp--primary" id="toStep2" disabled>Next: what you want to do →</button>
         </div>
       </section>
 
@@ -82,9 +93,9 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
       <section class="step step--hidden" id="step2">
         <div class="step__head">
           <span class="step__num">Step 2</span>
-          <h2 class="step__title">What do you want to do with them?</h2>
+          <h2 class="step__title">What do you want to do?</h2>
         </div>
-        <p class="step__hint">One or more goals. The 5-step backbone in Step 3 will highlight the route to each.</p>
+        <p class="step__hint">The same intentions as the doors of the site and of EMStudio. Pick one or more: the 5-step backbone in Step 3 highlights the route to each. Dashed ones exist only in the {FYP_PREVIEW}.</p>
 
         <div class="cards" id="goalsGrid"></div>
 
@@ -143,10 +154,29 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
           <span class="legend__item"><span class="legend__swatch legend__swatch--active"></span> Active for your path</span>
           <span class="legend__item"><span class="legend__swatch legend__swatch--inactive"></span> Other EM options (ecosystem view)</span>
           <span class="legend__item"><span class="legend__swatch legend__swatch--coming"></span> Coming (in development)</span>
+          <span class="legend__item"><span class="legend__swatch legend__swatch--coming"></span> {FYP_PREVIEW} (EMStudio)</span>
+        </div>
+
+        <!-- MICRO-PT87 · W6: the bridge to EMStudio — a path file -->
+        <div class="empath" id="empath">
+          <div class="empath__text">
+            <h3 class="empath__title">Open this path in EMStudio</h3>
+            <p class="empath__line" id="empathLine"></p>
+            <label class="empath__door" id="empathDoorWrap" hidden>
+              <span>Open on the door</span>
+              <select id="empathDoor"></select>
+            </label>
+            <p class="empath__note">
+              Needs <b>{FYP_PATH.studio}</b>. The file <code>{EM_PATH.file}</code> holds only the door and the materials
+              you picked; open it in EMStudio with File ▸ «What do you want to do?…» ▸ «Open a path…», and the
+              ticks are already set. <a href={`${B}/start/`}>The doors</a> · <a href={`${B}${EM_PATH.schema}`}>the file's schema</a>.
+            </p>
+          </div>
+          <button class="btn-fyp btn-fyp--primary" id="empathDownload" data-goatcounter-click="picker_empath_download">Open this path in EMStudio ↓</button>
         </div>
 
         <div class="step3-actions">
-          <button class="btn-fyp btn-fyp--ghost" id="backTo2">← Edit goals</button>
+          <button class="btn-fyp btn-fyp--ghost" id="backTo2">← Edit intentions</button>
           <button class="btn-fyp btn-fyp--ghost" id="copyLink" data-goatcounter-click="picker_share">🔗 Copy link to this configuration</button>
           <button class="btn-fyp btn-fyp--link" id="restart" data-goatcounter-click="picker_restart">Start over</button>
         </div>
@@ -194,10 +224,20 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
         <details class="fyp-faq__item">
           <summary>How is this different from the <a href={`${B}/start`}>Start page</a>?</summary>
           <p>
-            The Start page answers <em>"who are you?"</em> (archaeologist,
-            modeller, developer). This page answers <em>"what's on your desk and
-            what do you want to publish?"</em> — pick both and the workflow
-            assembles itself.
+            The Start page has the same intentions as doors, each with its
+            first three steps on 1.5 and on the 1.6 preview. This page adds
+            <em>"what's on your desk?"</em>: pick both and the workflow
+            assembles itself, and the path can travel to EMStudio as a file.
+          </p>
+        </details>
+
+        <details class="fyp-faq__item">
+          <summary>I used to pick goals like "anastylosis" or "publish on Zenodo". Where are they?</summary>
+          <p>
+            The goals became the intentions shared with EMStudio: anastylosis
+            and the documented reconstruction are in <em>I reconstruct</em>;
+            polished images, Heriverse and Zenodo are in <em>I publish and tell</em>.
+            Links shared with the old goals still open, on the new ones.
           </p>
         </details>
       </section>
@@ -621,6 +661,48 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
     color: var(--navy-deep);
     border-color: var(--gold);
   }
+
+  /* MICRO-PT87 · 1.6 preview (materials, intentions, blocks): dashed, gold tag */
+  .find-your-path .card--preview { border-style: dashed; }
+  .find-your-path .card--preview[aria-pressed="true"] { border-style: solid; }
+  .find-your-path .badge-preview {
+    display: inline-block;
+    padding: 1px 7px;
+    color: var(--em-gold-ink);
+    border: 1px dashed var(--em-gold-ink);
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .find-your-path .card[aria-pressed="true"] .badge-preview { color: var(--gold); border-color: var(--gold); }
+  .find-your-path .block.is-preview { border-style: dashed; }
+  .find-your-path .block.is-preview::after {
+    content: "1.6 preview";
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    color: var(--em-gold-ink);
+    font-size: 10px;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  /* MICRO-PT87 · W6 · open this path in EMStudio */
+  .find-your-path .empath {
+    display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+    margin: 28px 0 8px; padding: 22px 26px; border-radius: var(--fyp-radius);
+    background: var(--gold-tint); border: 1px dashed var(--fyp-border-strong);
+  }
+  .find-your-path .empath__text { flex: 1 1 420px; min-width: 0; }
+  .find-your-path .empath__title { font-size: 1.15rem; color: var(--navy); }
+  .find-your-path .empath__line { margin-top: 6px; color: var(--fyp-text); }
+  .find-your-path .empath__door { display: inline-flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 0.9rem; color: var(--fyp-text-muted); }
+  .find-your-path .empath__door[hidden] { display: none; }
+  .find-your-path .empath__door select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--fyp-border-strong); background: var(--em-surface); color: var(--fyp-text); }
+  .find-your-path .empath__note { margin-top: 8px; font-size: 0.86rem; color: var(--fyp-text-muted); line-height: 1.55; }
+  .find-your-path .empath__note code { font: 500 0.85em var(--font-mono); }
 
   /* --- Buttons --- */
   .find-your-path .actions {
@@ -1250,7 +1332,7 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
   .fyp-bottom-cta .fyp-breadcrumb { margin-bottom: 0; }
 </style>
 
-<script is:inline define:vars={{ EM_BASE: B }}>
+<script is:inline define:vars={{ EM_BASE: B, FYP_GOALS, FYP_MATERIALS, FYP_LEGACY: LEGACY_GOALS, FYP_PATH, FYP_PREVIEW }}>
 "use strict";
 
 /* =====================================================================
@@ -1270,12 +1352,14 @@ const ICONS = {
   'geophysics-data': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-6 3 12 3-9 2 3h5"/></svg>`,
   'surface-degradation': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 8 9l4 4 3-7 5 12z"/><path d="M9 15l1.5 1.5"/></svg>`,
   'imaging-data': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="3"/></svg>`,
-  'build-knowledge-base': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="5" rx="1"/><rect x="5" y="10" width="14" height="5" rx="1"/><path d="M12 15v3M8 21h8"/></svg>`,
-  'anastylosis': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h6V4h4v5h6v6h-6v5h-4v-5H4z"/></svg>`,
-  'documented-reconstruction': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M4 9h16L12 4z"/><path d="M6 9v9M10 9v9M14 9v9M18 9v9"/></svg>`,
-  'polished-viz': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 20.5c-1.5 0-2-1.5-1-2.5s0-2.5-1.5-2.5"/></svg>`,
-  'publish-zenodo': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h3M8 14h8M14 9.5h2.5"/></svg>`,
-  'publish-online': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/><path d="M16.5 16.5l3 3"/></svg>`,
+  'document-excavation': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="5" rx="1"/><rect x="5" y="10" width="14" height="5" rx="1"/><path d="M12 15v3M8 21h8"/></svg>`,
+  'reconstruct': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M4 9h16L12 4z"/><path d="M6 9v9M10 9v9M14 9v9M18 9v9"/></svg>`,
+  'publish-and-tell': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/><path d="M16.5 16.5l3 3"/></svg>`,
+  'work-with-sources': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14c-2.5-1.5-5.5-1.5-8 0z"/><path d="M20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z"/></svg>`,
+  'start-from-hdt': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M8.5 13.5 10.5 10l1.5 2 1.5-2 2 3.5z"/></svg>`,
+  'bring-in-data': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v5h16v-5"/><path d="M12 3v11M8 10l4 4 4-4"/></svg>`,
+  'inspect': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8 10.5h5M10.5 8v5"/></svg>`,
+  'hdt': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/><circle cx="12" cy="7.5" r="1.3"/></svg>`,
   emLogo: `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
     <line x1="6" y1="4.5" x2="26" y2="4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
     <line x1="6" y1="27.5" x2="26" y2="27.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -1296,32 +1380,14 @@ function withBase(url) {
 /* =====================================================================
    MATERIALS (Step 1) — 12 entries
 ===================================================================== */
-const materials = [
-  { id: 'written-sources',    icon: '📜', title: 'Written sources',     desc: 'Publications, grey literature, archive documents.',         status: 'stable' },
-  { id: 'drawings',           icon: '📐', title: 'Drawings',            desc: 'Sections, elevations, plans.',                              status: 'stable' },
-  { id: 'photos',             icon: '📷', title: 'Photos',              desc: 'Historical or fieldwork imagery.',                          status: 'stable' },
-  { id: '3d-survey',          icon: '🛰️', title: '3D survey',           desc: 'Photogrammetry, laser scan, drone capturing.',              status: 'stable' },
-  { id: 'tabular',            icon: '📊', title: 'Tabular data',        desc: 'xlsx, csv, databases.',                                     status: 'stable' },
-  { id: 'remote-sensing',     icon: '🌍', title: 'Remote sensing',      desc: 'Satellite imagery, multispectral, lidar-from-air, geomatic surfaces.', status: 'stable' },
-  { id: 'gis',                icon: '🗺️', title: 'GIS data',            desc: 'Shapefile, territorial layers.',                            status: 'stable' },
-  { id: 'existing-em-graph',  iconSvg: 'emLogo', title: 'Existing EM graph', desc: 'Inherit a graph to extend, correct, or migrate.',     status: 'stable' },
-  { id: 'cad',                icon: '✏️', title: 'CAD files',           desc: 'dwg, dxf, technical drawings (DXF supports georef).',      status: 'stable' },
-  { id: 'geophysics-data',    icon: '📡', title: 'Geophysics data',     desc: 'Georadar, magnetometry, geoelectric surveys.',              status: 'in-development' },
-  { id: 'surface-degradation',icon: '🪨', title: 'Surface degradation', desc: 'Analytics on material decay, pathology mapping.',           status: 'in-development' },
-  { id: 'imaging-data',       icon: '🩻', title: 'Imaging data',        desc: 'X-ray, multispectral imaging, tomographies.',               status: 'in-development' }
-];
+/* From src/data/paths.ts (MICRO-PT87): the shared vocabulary of the
+   materials (EMStudio, em-path.ts), and the goals = the intentions. */
+const materials = FYP_MATERIALS;
 
 /* =====================================================================
-   GOALS (Step 2)
+   GOALS (Step 2) — the intentions, one per door
 ===================================================================== */
-const goals = [
-  { id: 'build-knowledge-base',      icon: '🗂️', title: 'Build the knowledge base of my excavation or monument', desc: 'Structure your sources, paradata, and stratigraphic record into a queryable graph. Whether you\'re excavating now or re-analyzing previous data, this is the foundation.' },
-  { id: 'anastylosis',               icon: '🧩', title: 'Reassemble re-used elements (anastylosis)',             desc: 'Align scanned or drawn pieces into anastylosis assemblies.' },
-  { id: 'documented-reconstruction', icon: '🏛️', title: 'Create a documented virtual reconstruction',            desc: 'Build a proxy-based reconstruction with full evidence chain — for internal use, academic publication, or further refinement. Not necessarily live online.' },
-  { id: 'polished-viz',              icon: '🎨', title: 'Create polished visualizations',                        desc: 'Layer high-quality rendering and representation models over your documented reconstruction. Polished imagery for outreach and publication.' },
-  { id: 'publish-zenodo',            icon: '🆔', title: 'Publish dataset with DOI on Zenodo',                    desc: 'Make your DosCO + graph + reconstructive dataset citable and archived. Versioned releases with persistent identifiers.' },
-  { id: 'publish-online',            icon: '🌐', title: 'Publish a reconstruction online',                       desc: 'Share an interactive 3D reconstruction with full paradata chain via Heriverse.' }
-];
+const goals = FYP_GOALS;
 
 /* =====================================================================
    BLOCK CATALOG — phase 1..5 backbone
@@ -1395,7 +1461,7 @@ const blockCatalog = {
     howToLink: { url: 'https://docs.extendedmatrix.org/projects/EM-tools/en/1.5/tutorials/link_photos_as_aux.html#link-photos-aux', label: 'How to do it →' },
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     status: 'stable',
-    triggers: { materials: ['photos'], goals: ['build-knowledge-base'] }
+    triggers: { materials: ['photos'], goals: ['document-excavation', 'work-with-sources'] }
   },
   'import-gis-blendergis': {
     phase: 1,
@@ -1417,7 +1483,7 @@ const blockCatalog = {
     howToLink: { url: 'https://docs.extendedmatrix.org/en/1.5/cookbook/pyarchinit_integration.html', label: 'How to do it →' },
     getLink:   { url: 'https://github.com/pyarchinit/pyarchinit', label: 'Get PyArchInit ↗' },
     status: 'stable',
-    triggers: { materials: ['tabular', 'gis'] }
+    triggers: { materials: ['tabular', 'gis'], goals: ['bring-in-data'] }
   },
   'import-cad': {
     phase: 1,
@@ -1429,6 +1495,52 @@ const blockCatalog = {
     getLink:   { url: '/tools/3dsc/', label: 'Get 3DSC →' },
     status: 'stable',
     triggers: { materials: ['cad'] }
+  },
+  /* MICRO-PT87 · the 1.6 preview blocks (EMStudio alpha): the doors that
+     exist only in 1.6, and the narrative of «I publish and tell». */
+  'start-from-hdt-emstudio': {
+    phase: 1,
+    title: 'Start from an HDT',
+    microcopy: 'Pick a heritage digital twin, from the Collaborative Cloud or from a file, as the HDT of the study, and enrich it stratigraphically: the enrichment stays a signed contribution, not a rewrite.',
+    tool: 'EMStudio (1.6 preview)',
+    learnLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/reference/study-window.html', label: 'The HDT of the study →' },
+    howToLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/how-to/stratigraphy/add-and-connect-units.html', label: 'Add the stratigraphy →' },
+    getLink:   { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/tutorial/get-emstudio.html', label: 'Get EMStudio →' },
+    status: 'preview',
+    triggers: { materials: ['hdt'], goals: ['start-from-hdt'] }
+  },
+  'mapper-emstudio': {
+    phase: 2,
+    title: 'Bring in data through a mapping',
+    microcopy: 'Read tables and databases into the graph through a mapping you can check, keep and reuse; import an existing GraphML into the native em.json.',
+    tool: 'EMStudio mapper (1.6 preview)',
+    learnLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/how-to/bring-in/read-a-table-through-a-mapping.html', label: 'Read a table through a mapping →' },
+    howToLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/how-to/bring-in/import-graphml.html', label: 'Import a GraphML →' },
+    getLink:   { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/tutorial/get-emstudio.html', label: 'Get EMStudio →' },
+    status: 'preview',
+    triggers: { goals: ['bring-in-data'] }
+  },
+  'inspect-emstudio': {
+    phase: 2,
+    title: 'Inspect a graph',
+    microcopy: 'Open a graph you received and read what it holds: one card per loaded graph, with its units, its sources, its epochs and the candidates to its main object.',
+    tool: 'EMStudio · Window ▸ Inspect (1.6 preview)',
+    learnLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/reference/windows.html', label: 'The windows →' },
+    howToLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/how-to/files/open-save-recent.html', label: 'Open a graph →' },
+    getLink:   { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/tutorial/get-emstudio.html', label: 'Get EMStudio →' },
+    status: 'preview',
+    triggers: { goals: ['inspect'] }
+  },
+  'narrative-emstudio': {
+    phase: 5,
+    title: 'Tell it as a narrative on the graph',
+    microcopy: 'Write the narrative on the graph itself, with its embeds, and export it for the page, the screen or the archive.',
+    tool: 'EMStudio (1.6 preview)',
+    learnLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/how-to/narrative/write-the-narrative.html', label: 'Write the narrative →' },
+    howToLink: { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/how-to/narrative/export-the-narrative.html', label: 'Export it →' },
+    getLink:   { url: 'https://docs.extendedmatrix.org/projects/emstudio-doc/en/1.6/tutorial/get-emstudio.html', label: 'Get EMStudio →' },
+    status: 'preview',
+    triggers: { goals: ['publish-and-tell'] }
   },
   'integrate-geophysics': {
     phase: 1,
@@ -1487,7 +1599,7 @@ const blockCatalog = {
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     advancedLink: { url: 'https://docs.extendedmatrix.org/en/1.5/cookbook/pyarchinit_integration.html', label: 'PyArchInit integration cookbook →' },
     status: 'stable',
-    triggers: { always: true, goals: ['build-knowledge-base'] }
+    triggers: { always: true, goals: ['document-excavation', 'work-with-sources'] }
   },
 
   /* ========== PHASE 2: Data Management & Analysis ========== */
@@ -1500,7 +1612,7 @@ const blockCatalog = {
     howToLink: { url: 'https://docs.extendedmatrix.org/projects/EM-tools/en/1.5/panels/em_setup.html#convert-legacy-em-graph', label: 'How to do it →' },
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     status: 'stable',
-    triggers: { materials: ['existing-em-graph'] }
+    triggers: { materials: ['existing-em-graph'], goals: ['bring-in-data'] }
   },
   'draw-matrix': {
     phase: 2,
@@ -1512,7 +1624,7 @@ const blockCatalog = {
     getLink:   { url: '/tools/yed-palette/', label: 'Get EM palette →' },
     status: 'stable',
     isSpine: true,
-    triggers: { always: true, goals: ['build-knowledge-base'] }
+    triggers: { always: true, goals: ['document-excavation', 'work-with-sources'] }
   },
   'enrich-dosco-iterative': {
     phase: 2,
@@ -1523,7 +1635,7 @@ const blockCatalog = {
     howToLink: { url: 'https://docs.extendedmatrix.org/en/1.5/em_workspace_preparation.html#enrich-dosco-iterative', label: 'How to do it →' },
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     status: 'stable',
-    triggers: { goals: ['build-knowledge-base'] }
+    triggers: { goals: ['document-excavation', 'work-with-sources'] }
   },
 
   /* ========== PHASE 3: Implementation & Virtual Reconstruction ========== */
@@ -1538,7 +1650,7 @@ const blockCatalog = {
     foundationLink: { url: 'https://zenodo.org/records/21068528', label: 'Foundation: Golden Twelve ↗' },
     status: 'stable',
     isSpine: true,
-    triggers: { always: true, goals: ['documented-reconstruction', 'anastylosis', 'polished-viz'] }
+    triggers: { always: true, goals: ['reconstruct', 'publish-and-tell'] }
   },
   'link-graph-proxies': {
     phase: 3,
@@ -1549,7 +1661,7 @@ const blockCatalog = {
     howToLink: { url: 'https://docs.extendedmatrix.org/projects/EM-tools/en/1.5/panels/stratigraphy_manager.html#link-graph-to-proxies', label: 'How to do it →' },
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     status: 'stable',
-    triggers: { goals: ['build-knowledge-base', 'anastylosis', 'documented-reconstruction', 'polished-viz', 'publish-online'] }
+    triggers: { goals: ['document-excavation', 'reconstruct', 'publish-and-tell'] }
   },
   'assemble-epochs': {
     phase: 3,
@@ -1561,7 +1673,7 @@ const blockCatalog = {
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     foundationLink: { url: 'https://zenodo.org/records/21068528', label: 'Foundation: Golden Twelve ↗' },
     status: 'stable',
-    triggers: { goals: ['documented-reconstruction', 'polished-viz', 'publish-online'] }
+    triggers: { goals: ['reconstruct', 'publish-and-tell'] }
   },
   'do-anastylosis': {
     phase: 3,
@@ -1573,7 +1685,7 @@ const blockCatalog = {
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     foundationLink: { url: 'https://zenodo.org/records/21068528', label: 'Foundation: Golden Twelve ↗' },
     status: 'stable',
-    triggers: { goals: ['anastylosis'] }
+    triggers: { goals: ['reconstruct'] }
   },
   'analyse-surface-degradation': {
     phase: 3,
@@ -1598,7 +1710,7 @@ const blockCatalog = {
     getLink:   { url: '/tools/em-tools/', label: 'Get EM Tools →' },
     foundationLink: { url: 'https://zenodo.org/records/21068528', label: 'Foundation: Golden Twelve ↗' },
     status: 'stable',
-    triggers: { goals: ['polished-viz'] }
+    triggers: { goals: ['publish-and-tell'] }
   },
 
   /* ========== PHASE 5: Publication & Dissemination ========== */
@@ -1615,7 +1727,7 @@ const blockCatalog = {
       { label: 'Full reconstruction', desc: 'Epochs + 3D scene + paradata. For polished public output.' }
     ],
     status: 'stable',
-    triggers: { goals: ['publish-online'] }
+    triggers: { goals: ['publish-and-tell'] }
   },
   'publish-zenodo': {
     phase: 5,
@@ -1626,7 +1738,7 @@ const blockCatalog = {
     howToLink: { url: 'https://docs.extendedmatrix.org/en/1.5/cookbook/publish_zenodo.html#publish-zenodo', label: 'How to do it →' },
     getLink:   { url: 'https://zenodo.org/', label: 'Open Zenodo ↗' },
     status: 'stable',
-    triggers: { goals: ['publish-zenodo'] }
+    triggers: { goals: ['publish-and-tell'] }
   },
 };
 
@@ -1680,7 +1792,7 @@ function renderSelectableGrid(container, items, selectedSet, onChange, kind) {
   items.forEach(item => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'card' + (item.status === 'in-development' ? ' card--in-dev' : '');
+    btn.className = 'card' + (item.status === 'in-development' ? ' card--in-dev' : '') + (item.status === 'preview' ? ' card--preview' : '');
     btn.setAttribute('aria-pressed', selectedSet.has(item.id) ? 'true' : 'false');
     btn.dataset.id = item.id;
     /* GoatCounter annotation */
@@ -1688,10 +1800,12 @@ function renderSelectableGrid(container, items, selectedSet, onChange, kind) {
     if (item.status === 'in-development') {
       btn.title = 'Coming soon — currently in development';
     }
-    const iconHtml = ICONS[item.iconSvg] || ICONS[item.id] || '•';
+    const iconHtml = ICONS[item.iconSvg] || ICONS[item.id] || (item.id === 'existing-em-graph' ? ICONS.emLogo : '•');
     const comingBadge = item.status === 'in-development'
       ? ` <span class="badge-coming">in dev</span>`
-      : '';
+      : item.status === 'preview'
+        ? ` <span class="badge-preview">${FYP_PREVIEW}</span>`
+        : '';
     btn.innerHTML = `
       <span class="card__icon">${iconHtml}</span>
       <span class="card__title">${item.title}${comingBadge}</span>
@@ -1735,7 +1849,8 @@ function renderBackbone() {
     const m = materials.find(x => x.id === id);
     if (!m) return '';
     const inDev = m.status === 'in-development';
-    return `<span class="chip${inDev ? ' chip--in-dev' : ''}">${m.title}${inDev ? ' (in dev)' : ''}</span>`;
+    const pv = m.status === 'preview';
+    return `<span class="chip${inDev ? ' chip--in-dev' : ''}">${m.title}${inDev ? ' (in dev)' : pv ? ` (${FYP_PREVIEW})` : ''}</span>`;
   }).join('');
   const goalChips = [...state.goals].map(id => {
     const g = goals.find(x => x.id === id);
@@ -1745,7 +1860,7 @@ function renderBackbone() {
     <strong>Your inputs:</strong>
     <span class="schema-summary__chips">${matChips || '<span class="chip">(none)</span>'}</span>
     &nbsp;·&nbsp;
-    <strong>Goals:</strong>
+    <strong>You want to:</strong>
     <span class="schema-summary__chips">${goalChips || '<span class="chip">(none)</span>'}</span>
   `;
 
@@ -1824,6 +1939,7 @@ function renderBackbone() {
       else blockEl.classList.add('is-inactive');
 
       if (isInDev) blockEl.classList.add('is-in-dev');
+      if (block.status === 'preview') blockEl.classList.add('is-preview');
 
       const hiddenInFocus = !isSpine && !isActive;
       if (!hiddenInFocus || state.ecosystemMode) visibleCount++;
@@ -1921,7 +2037,7 @@ function applyMode() {
   if (stateLabel) {
     stateLabel.textContent = state.ecosystemMode ? 'ecosystem view' : 'focus mode';
   }
-  if (state.step === 3) renderBackbone();
+  if (state.step === 3) { renderBackbone(); updateEmpath(); }
 }
 
 /* =====================================================================
@@ -1948,8 +2064,58 @@ function goToStep(n) {
 
   if (label) label.textContent = ['Step 1 of 3 · What you have', 'Step 2 of 3 · What you want', 'Step 3 of 3 · Your path'][n - 1];
 
-  if (n === 3) renderBackbone();
+  if (n === 3) { renderBackbone(); updateEmpath(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =====================================================================
+   MICRO-PT87 · W6 — OPEN THIS PATH IN EMSTUDIO (.empath.json)
+   The file EMStudio reads (frontend/src/em-path.ts): kind, version, door,
+   have (in the order of the shared vocabulary), from. One door: the
+   first intention picked, or the one chosen in the select.
+===================================================================== */
+const empathState = { door: null };
+
+function empathJson() {
+  const door = empathState.door;
+  if (!door) return null;
+  const have = materials.map(m => m.id).filter(id => state.materials.has(id));
+  return JSON.stringify({ kind: FYP_PATH.kind, version: FYP_PATH.version, door, have, from: FYP_PATH.from }, null, 1) + '\n';
+}
+
+function updateEmpath() {
+  const picked = goals.filter(g => state.goals.has(g.id)).map(g => g.id);
+  const ordered = [...state.goals].filter(id => picked.includes(id));
+  if (!empathState.door || !state.goals.has(empathState.door)) empathState.door = ordered[0] || null;
+  const wrap = document.getElementById('empathDoorWrap');
+  const sel = document.getElementById('empathDoor');
+  if (sel && wrap) {
+    sel.innerHTML = ordered.map(id => {
+      const g = goals.find(x => x.id === id);
+      return `<option value="${id}"${id === empathState.door ? ' selected' : ''}>${g ? g.title : id}</option>`;
+    }).join('');
+    wrap.hidden = ordered.length < 2;
+  }
+  const line = document.getElementById('empathLine');
+  const btn = document.getElementById('empathDownload');
+  const g = goals.find(x => x.id === empathState.door);
+  const mats = materials.filter(m => state.materials.has(m.id)).map(m => m.title);
+  if (line) line.innerHTML = g
+    ? `Your path: <b>${g.title}</b>${mats.length ? ' · ' + mats.join(', ') : ''}`
+    : 'Pick what you want to do in Step 2.';
+  if (btn) btn.disabled = !g;
+}
+
+function downloadEmpath() {
+  const text = empathJson();
+  if (!text) return;
+  const blob = new Blob([text], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = FYP_PATH.file;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
 }
 
 /* =====================================================================
@@ -1968,7 +2134,9 @@ function loadFromUrl() {
   }
   const goalStr = params.get('goals');
   if (goalStr) {
-    goalStr.split(',').map(s => s.trim()).forEach(id => {
+    goalStr.split(',').map(s => s.trim()).forEach(raw => {
+      /* MICRO-PT87 · links shared with the old goals open on the intention each became */
+      const id = FYP_LEGACY[raw] || raw;
       if (validGoalIds.has(id)) state.goals.add(id);
     });
   }
@@ -2047,6 +2215,8 @@ function boot() {
   const b1 = document.getElementById('backTo1'); if (b1) b1.addEventListener('click', () => goToStep(1));
   const b2 = document.getElementById('backTo2'); if (b2) b2.addEventListener('click', () => goToStep(2));
   const cl = document.getElementById('copyLink'); if (cl) cl.addEventListener('click', copyShareLink);
+  const ed = document.getElementById('empathDownload'); if (ed && !ed.dataset.bound) { ed.dataset.bound = '1'; ed.addEventListener('click', downloadEmpath); }
+  const es = document.getElementById('empathDoor'); if (es && !es.dataset.bound) { es.dataset.bound = '1'; es.addEventListener('change', (e) => { empathState.door = e.target.value; updateEmpath(); }); }
   const rs = document.getElementById('restart'); if (rs) rs.addEventListener('click', () => {
     state.materials.clear();
     state.goals.clear();
@@ -2073,6 +2243,11 @@ function boot() {
   if (!boot._initialised) {
     boot._initialised = true;
     const startStep = loadFromUrl();
+    /* the cards reflect what the link picked (old goals mapped to the intentions) */
+    document.querySelectorAll('#materialsGridStable .card, #materialsGridInDev .card').forEach(b => b.setAttribute('aria-pressed', state.materials.has(b.dataset.id) ? 'true' : 'false'));
+    document.querySelectorAll('#goalsGrid .card').forEach(b => b.setAttribute('aria-pressed', state.goals.has(b.dataset.id) ? 'true' : 'false'));
+    updateStep1Controls();
+    updateStep2Controls();
     if (startStep > 1) goToStep(startStep);
   }
 }

@@ -128,7 +128,7 @@ const grouped = phases.map((ph) => ({
           </header>
           <ul class="ps__grid">
             {ph.personas.map((p) => (
-              <li class="ps__card">
+              <li class="ps__card" id={p.id.replace(/\.ya?ml$/, '')}>
                 <header class="ps__card-head">
                   <h3 class="ps__card-name">{p.data.name}</h3>
                   {p.data.alias && (

@@ -1,0 +1,129 @@
+---
+/**
+ * One door (MICRO-PT87): what the intention is, its two tracks (W1, W3) —
+ * «Today · 1.5 LTS · recommended» and «Preview · 1.6 · EMStudio alpha» —
+ * or, for a door that exists only in 1.6 (W2), the 1.6 track and one line on
+ * how it was done in 1.5 when a way exists; «Who does this» with the team
+ * roles; the way on to «Find your path» with this intention already chosen.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Glyph from '../../components/Glyph.astro';
+import { DOORS, type Door } from '../../data/paths';
+import { tracks } from '../../lib/tracks';
+
+export function getStaticPaths() {
+  return DOORS.map((d) => ({ params: { door: d.id }, props: { door: d } }));
+}
+const { door } = Astro.props as { door: Door };
+const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+const t = await tracks();
+type G = 'US' | 'USVs' | 'USVn' | 'SF' | 'doc' | 'ext' | 'comb' | 'prop' | 'br';
+const small = (n: string) => n === 'ext' || n === 'comb' || n === 'br';
+const who = await Promise.all(door.who.map(async (slug) => {
+  const p = await getEntry('personas', slug);
+  if (!p) throw new Error(`door ${door.id}: unknown persona «${slug}»`);
+  return { slug, name: p.data.name, alias: p.data.alias };
+}));
+const fyp = door.id === 'developers' ? null : `${B}/find-your-path/?goals=${door.id}`;
+const others = DOORS.filter((d) => d.id !== door.id);
+---
+
+<BaseLayout title={door.title} description={door.desc}>
+  <section class="dp">
+    <div class="container">
+      <a class="dp__back" href={`${B}/start/`}>← All the doors</a>
+      <div class="dp__head">
+        <span class="dp__g">{door.glyphs.map((n) => <Glyph name={n as G} w={small(n) ? 26 : 44} h={small(n) ? 26 : 22} />)}</span>
+        {door.only16 && <span class="dp__tag">{t.preview.version} preview</span>}
+      </div>
+      <h1>{door.title}</h1>
+      <p class="dp__desc">{door.desc}</p>
+
+      <div class:list={['tracks', { 'tracks--one': door.only16 }]} data-tracks={door.only16 ? 1 : 2}>
+        {door.lts && (
+          <div class="track track--lts" data-track="lts">
+            <h2 class="track__h">{t.lts.label}</h2>
+            <ol>{door.lts.steps.map((s) => <li><span set:html={s} /></li>)}</ol>
+            {door.lts.go && <a class="track__go" href={door.lts.go.href}>{door.lts.go.label} <span aria-hidden="true">→</span></a>}
+            <a class="track__ver" href={`${B}/versions/${t.lts.slug}/`}>EM {t.lts.version} LTS: versions and downloads</a>
+          </div>
+        )}
+        <div class="track track--preview" data-track="preview">
+          <h2 class="track__h">{t.preview.label}</h2>
+          <ol>{door.preview.steps.map((s) => <li><span set:html={s} /></li>)}</ol>
+          <p class="track__note" data-preview-note>
+            To try it and give feedback.{t.preview.beta
+              ? ` Projects in production stay on ${t.lts.version} until the beta (${t.preview.beta}).`
+              : ` Projects in production stay on ${t.lts.version} until the beta.`}
+          </p>
+          <a class="track__ver" href={`${B}/versions/${t.preview.slug}/`}>EM {t.preview.version}: what is in development</a>
+        </div>
+      </div>
+      {door.only16 && door.before && <p class="dp__before" data-before><b>In {t.lts.version}:</b> <span set:html={door.before} /></p>}
+
+      <div class="who" data-who>
+        <h2>Who does this</h2>
+        <ul>
+          {who.map((p) => (
+            <li><a href={`${B}/personas/#${p.slug}`}><b>{p.name}</b>{p.alias && <span>{p.alias}</span>}</a></li>
+          ))}
+        </ul>
+        <p>Roles are how a team shares the work, not a way in: <a href={`${B}/personas/`}>see the eight team roles</a>.</p>
+      </div>
+
+      {fyp && (
+        <div class="dp__path">
+          <div>
+            <h2>What do you have already?</h2>
+            <p>Tell «Find your path» which materials are on your desk: it shows the steps, and gives you a file that opens this path in EMStudio.</p>
+          </div>
+          <a class="btn btn-gold" href={fyp}>Find your path</a>
+        </div>
+      )}
+
+      <nav class="dp__others" aria-label="Other doors">
+        <b>Other doors</b>
+        {others.map((d) => <a href={`${B}/start/${d.id}/`} class:list={{ pv: d.only16 }}>{d.title}</a>)}
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dp { padding: clamp(32px, 5vw, 56px) 0 40px; }
+  .dp__back { font-size: 0.9rem; color: var(--em-text-muted); }
+  .dp__head { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .dp__g { display: flex; gap: 8px; align-items: center; }
+  .dp__tag { font: 600 0.72rem var(--font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--em-gold-ink); border: 1px dashed var(--em-gold-ink); border-radius: 999px; padding: 2px 10px; }
+  .dp h1 { font-size: clamp(2rem, 4.6vw, 3rem); margin-top: 12px; }
+  .dp__desc { color: var(--em-text-muted); max-width: 66ch; margin-top: 10px; }
+  .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
+  .tracks--one { grid-template-columns: minmax(0, 720px); }
+  @media (max-width: 860px) { .tracks { grid-template-columns: minmax(0, 1fr); } }
+  .track { display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px; padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--em-border); background: var(--em-surface); min-width: 0; }
+  .track--preview { border-style: dashed; border-color: var(--em-border-strong); background: transparent; }
+  .track__h { font: 600 0.8rem var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--em-gold-ink); }
+  .track--lts .track__h { color: var(--em-navy); }
+  .track ol { list-style: none; counter-reset: s; display: grid; gap: 12px; font-size: 0.94rem; line-height: 1.55; }
+  .track li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 10px; }
+  .track li::before { content: counter(s); font: 600 0.72rem var(--font-mono); color: var(--em-gold-ink); border: 1px solid var(--em-border-strong); border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+  .track :global(code) { font: 500 0.82em var(--font-mono); background: var(--em-bg-warm); border: 1px solid var(--em-border); border-radius: 4px; padding: 0 4px; }
+  .track :global(a), .dp__before :global(a) { text-decoration: underline; text-underline-offset: 2px; }
+  .track__go { font-weight: 600; text-decoration: none !important; border-top: 1px solid var(--em-border); padding-top: 12px; }
+  .track__note { font-size: 0.86rem; color: var(--em-text-muted); background: var(--em-gold-tint); border-radius: 6px; padding: 8px 12px; }
+  .track__ver { font-size: 0.82rem; color: var(--em-text-faint); }
+  .dp__before { margin-top: 14px; font-size: 0.92rem; color: var(--em-text-muted); max-width: 720px; }
+  .who { margin-top: 34px; }
+  .who h2, .dp__path h2 { font-size: 1.25rem; }
+  .who ul { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .who li a { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--em-border); border-radius: var(--radius-lg); background: var(--em-surface); text-decoration: none; color: var(--em-text); }
+  .who li a:hover { border-color: var(--em-gold); }
+  .who li span { font-size: 0.78rem; color: var(--em-text-faint); }
+  .who p { margin-top: 10px; font-size: 0.88rem; color: var(--em-text-muted); }
+  .dp__path { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 30px; padding: 26px; border-radius: var(--radius-lg); background: var(--em-gold-tint); }
+  .dp__path p { margin-top: 6px; color: var(--em-text-muted); max-width: 62ch; }
+  .btn-gold { color: var(--em-charcoal) !important; }
+  .dp__others { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--em-border); font-size: 0.88rem; }
+  .dp__others a.pv { border-bottom: 1px dashed var(--em-border-strong); }
+</style>
