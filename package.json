@@ -13,6 +13,7 @@
     "predev": "npm run sync:addons",
     "prebuild": "npm run sync:addons",
     "check:coherence": "node scripts/check-coherence.mjs",
+    "check:em-path": "node scripts/check-em-path.mjs",
     "postbuild": "node scripts/site-bar.mjs"
   },
   "dependencies": {

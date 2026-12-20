@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://w3id.org/extendedmatrix/schemas/em.v1.1.schema.json",
-  "$comment": "PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/em.v1.1.schema.json, commit 13d3706. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart.",
+  "$comment": "PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/em.v1.1.schema.json, commit 526cf955. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart.",
   "title": "em.json 1.1 — the Extended Matrix container",
   "description": "An em.json document is a CONTAINER: a header and one or more graphs, each with its nodes, edges and, optionally, its layout. Special members (the shelf, the DTC corpus, the periodizations) are graphs marked by data.em_collection. Readers MUST ignore keys they do not know; writers of the official tools never write keys prefixed 'x-', which are reserved to third-party extensions. The flat single-graph form of 1.0 ({header, graph}) is described by em.v1.schema.json and is still read by every conforming reader. Specification: https://w3id.org/extendedmatrix/spec/em-json/ — editor Emanuel Demetrescu (CNR-ISPC). This schema is dedicated to the public domain (CC0 1.0).",
   "type": "object",
@@ -105,7 +105,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "What the study is about: site (the default) or landscape."
+          "description": "What the study is about: site (the default), landscape, element (a movable thing with a history across contexts), collection (many pieces, one graph each, each graph declaring data.em_kind element) or hdt (an HDT on its own: a document of the HDT-O view only, with heritage entities, their digital twins, valuations, declarations and identifications with works, and no stratigraphy)."
         },
         "composition": {
           "type": "array",
@@ -158,6 +158,56 @@
               "type": "string"
             }
           }
+        },
+        "em_path": {
+          "type": "object",
+          "description": "The path the study was born from (MICRO-PT86, 20 Dec 2026): the door chosen at the start (the shared vocabulary of «Find your path», extendedmatrix.org), the materials the author said they had, each brought in or still to bring, and the facets chosen. Metadata of the container, written by the editor; it says nothing about the content and is never a reason to refuse a file.",
+          "required": [
+            "door"
+          ],
+          "properties": {
+            "door": {
+              "type": "string",
+              "description": "document-excavation | reconstruct | work-with-sources | start-from-hdt | bring-in-data | publish-and-tell | inspect"
+            },
+            "have": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "A material of the vocabulary (written-sources, drawings, photos, 3d-survey, tabular, remote-sensing, gis, existing-em-graph, cad, hdt) or of a community profile."
+                  },
+                  "state": {
+                    "enum": [
+                      "in",
+                      "pending"
+                    ],
+                    "description": "in: brought into the study; pending: still to bring."
+                  }
+                }
+              }
+            },
+            "facets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The facets the study looks through (matrix, graph, hdt, …), in order."
+            },
+            "from": {
+              "type": "string",
+              "description": "Where the path came from, when it was opened from a path file (.empath.json)."
+            },
+            "at": {
+              "type": "string",
+              "description": "When the path was chosen (ISO 8601 date)."
+            }
+          }
         }
       }
     },
@@ -198,6 +248,17 @@
             "active_periodization": {
               "type": "string",
               "description": "In the Periodizations member: the id of the periodization in use."
+            },
+            "em_kind": {
+              "type": "string",
+              "description": "What a study graph is: element (a movable thing with its history), site or landscape. Declared in the member, never in the data of a node."
+            },
+            "external_links": {
+              "type": "array",
+              "description": "References from a unit of this graph to an element studied in ANOTHER em.json: each like a link whose target also names the study ({id, code, title, path}), with an optional read-only copy of the element's chain. Read whether the other file is there or not.",
+              "items": {
+                "type": "object"
+              }
             }
           }
         },

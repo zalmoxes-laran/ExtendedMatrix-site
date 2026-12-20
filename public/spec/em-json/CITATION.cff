@@ -1,4 +1,4 @@
-# PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/CITATION.cff, commit 13d3706. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart.
+# PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/CITATION.cff, commit 526cf955. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart.
 cff-version: 1.2.0
 message: "If you use or implement the em.json format, please cite this specification."
 type: standard

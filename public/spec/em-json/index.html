@@ -28,13 +28,12 @@ td,th{border-bottom:1px solid var(--line);padding:.35rem .8rem .35rem 0;vertical
 th{font-weight:600}
 .source{color:var(--muted);font-size:.8rem;border-left:3px solid var(--ochre);padding:.2rem 0 .2rem .8rem;margin:0 0 2rem}
 footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
-.em-site-bar{margin:0 -16px}
 </style><script>try{var t=localStorage.getItem('em-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<!-- PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/SPEC.md, commit 13d3706. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart. -->
+<!-- PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/SPEC.md, commit 526cf955. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart. -->
 <main>
-<p class="source">PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/SPEC.md, commit 13d3706. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart.</p>
+<p class="source">PUBLISHED COPY. Source of truth: https://github.com/ExtendedMatrix/s3Dgraphy, spec/em-json/SPEC.md, commit 526cf955. Do not edit it here: edit it there and republish (spec/em-json/tools/publish_site.py), or the two drift apart.</p>
 <h1 id="emjson--the-extended-matrix-document-format">em.json — the Extended Matrix document format</h1>
 <p><strong>Version 1.1 · Release · 25 October 2026</strong></p>
 <table>
@@ -177,6 +176,23 @@ wrote it (<code>generator</code>, <code>last_editor</code>), which datamodel and
 follows, and may carry the study's <code>title</code>, <code>description</code>, <code>visibility</code> and,
 for a landscape, the <code>composition</code> (the studies it cites). A separate top-level
 <code>version</code> counts the revisions of the <em>work</em> (not of the format).</p>
+<p><strong>The path of the study (optional).</strong> <code>header.em_path</code> keeps how the study
+began (MICRO-PT86, 20 December 2026): the door chosen at the start, in the
+vocabulary shared with «Find your path» on extendedmatrix.org, the materials
+the author said they had, each <code>in</code> (brought into the study) or <code>pending</code>
+(still to bring), the facets the study looks through and, when the path came
+from a path file (<code>.empath.json</code>), where it came from:</p>
+<pre><code class="language-json">&quot;em_path&quot;: {&quot;door&quot;: &quot;reconstruct&quot;, &quot;have&quot;: [{&quot;id&quot;: &quot;drawings&quot;, &quot;state&quot;: &quot;pending&quot;}, {&quot;id&quot;: &quot;3d-survey&quot;, &quot;state&quot;: &quot;in&quot;}], &quot;facets&quot;: [&quot;matrix&quot;, &quot;graph&quot;]}
+</code></pre>
+<p>It is metadata of the container, like the title: it says nothing about the
+content, a reader that does not know it ignores it, and a writer keeps it
+(§4, rule 5).</p>
+<p>The path file itself, the <code>.empath.json</code> that carries a door and its materials
+from «Find your path» to EMStudio before any study exists, is described by its
+own schema beside this one, <code>em-path.v1.schema.json</code> (version 1:
+<code>{&quot;kind&quot;: &quot;em-path&quot;, &quot;version&quot;: 1, &quot;door&quot;, &quot;have&quot;, &quot;from&quot;}</code>), published with
+the others at <code>https://w3id.org/extendedmatrix/schemas/em-path.v1.schema.json</code>
+(MICRO-PT88). It is not an em.json document and does not change this format.</p>
 <p><strong>Profiles (optional).</strong> A file whose content uses the types or the
 vocabularies of a community profile declares it in <code>header.profiles</code>, a list
 of <code>{&quot;iri&quot;: …, &quot;version&quot;: …}</code> — the identity of each profile and the version
@@ -240,7 +256,12 @@ and the container as written before this specification (August–October 2026);
 <li><strong><code>header.schema_version</code> — the content.</strong> An integer that grows when the
 content within the form changes in a way a migration may key off (absent = 0).
 History: 1 — edges may carry <code>attributes</code>; 2 — the canonical-document flags are
-spelled <code>is_canonical</code> / <code>em_canonical_document</code>.</li>
+spelled <code>is_canonical</code> / <code>em_canonical_document</code>; 3 (4 December 2026) — a
+representation model (RM, RMDoc, RMSF, RM container) carries no address of its
+own: <code>url</code> / <code>tileset_path</code> live on the resource it reaches with
+<code>has_linked_resource</code> and on that resource's files. A reader meeting an older
+file moves the address there: dropped when the linked resource has it, made
+into a resource of its own (<code>tier: distribution</code>, with its file) when not.</li>
 </ul>
 <p>The datamodel versions (<code>header.datamodel_versions</code>) are a third, independent
 axis: they say which vocabulary the content uses.</p>
@@ -255,7 +276,7 @@ EMStudio, EM Tools, Heriverse, the StratiGraph server) never write them.</p>
 (<code>em.v1.1.schema.json</code> for the container; <code>em.v1.schema.json</code> for the flat 1.0
 form) and its edges join nodes of their own graph.</li>
 <li>A <strong>reader</strong> conforms when it reads every file of the conformance suite
-(<a href="https://github.com/ExtendedMatrix/s3Dgraphy/tree/13d3706/spec/em-json/conformance"><code>conformance/</code></a> beside this document) and obtains the expected result. It may
+(<a href="https://github.com/ExtendedMatrix/s3Dgraphy/tree/526cf955/spec/em-json/conformance"><code>conformance/</code></a> beside this document) and obtains the expected result. It may
 add, for each graph, the default geo-position node its datamodel creates, and
 nothing else.</li>
 <li>A <strong>writer</strong> conforms when what it writes validates, and when reading and
@@ -318,7 +339,7 @@ canonical in the world.</p>
   ]
 }
 </code></pre>
-<p>Complete files are in <a href="https://github.com/ExtendedMatrix/s3Dgraphy/tree/13d3706/spec/em-json/conformance"><code>conformance/</code></a>.</p>
+<p>Complete files are in <a href="https://github.com/ExtendedMatrix/s3Dgraphy/tree/526cf955/spec/em-json/conformance"><code>conformance/</code></a>.</p>
 <h2 id="10-how-to-propose-a-change">10. How to propose a change</h2>
 <p>Open an issue on the s3Dgraphy repository with the label <code>em-json</code>, or write to
 the editor. Say what you need to carry and show a file. The editor decides;
@@ -335,7 +356,10 @@ shelf, DTC corpus, periodizations and horizons, links between graphs, the
 version of the work, landscape composition. Rule «readers ignore unknown keys»
 and the <code>x-</code> prefix for extensions. Policy of the two version numbers.
 Added on 25 October 2026, optional and additive: <code>header.profiles</code>, the
-community profiles a file uses (§2.7). At release: §1 distinguishes the
+community profiles a file uses (§2.7). Added on 20 December 2026, optional
+and additive: <code>header.em_path</code>, the path the study was born from (§2.7). The
+schema of the path file <code>.empath.json</code> is published beside this one
+(<code>em-path.v1.schema.json</code>, 20 December 2026; §2.7). At release: §1 distinguishes the
 language, the property graph, the container and the library; §2.2 and §8 place
 CRMem among the targets of the mapping.</li>
 <li><strong>1.0 — 11 July 2026.</strong> Schema of the flat form (<code>header</code> + <code>graph</code> +
