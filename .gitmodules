@@ -1,3 +1,6 @@
 [submodule "vendor/blenderaddons4ch"]
 	path = vendor/blenderaddons4ch
 	url = https://github.com/zalmoxes-laran/BlenderAddons4CH.git
+[submodule "vendor/em-profiles"]
+	path = vendor/em-profiles
+	url = https://github.com/ExtendedMatrix/em-profiles.git

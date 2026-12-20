@@ -15,9 +15,18 @@
 // qualia_vocabularies, extractor_types or document_types) and marked
 // `scope_declared: false`.
 //
-// Source, first hit wins: $EM_PROFILES_DIR, the sibling ../em-profiles. With
-// no source (the CI) the committed snapshot stays as it is and the script
-// exits 0. Runs in `prebuild` / `predev`.
+// Source, first hit wins (MICRO-PT90, E.D. 20 Dec 2026, the same order as
+// sync-addons):
+//   1. $EM_PROFILES_DIR (explicit override, the profiles/ folder);
+//   2. ../em-profiles/profiles (sibling checkout — live local edits);
+//   3. vendor/em-profiles/profiles (git submodule — what the CI reads: the
+//      workflow checks out the submodules, so the build reads the key from
+//      its source, not only from the snapshot).
+// The snapshot src/data/em-profiles.json stays as a generated cache: with no
+// source at all it is left as it is and the script exits 0. Runs in
+// `prebuild` / `predev`. A change of a profile reaches the CI when the
+// submodule pointer is moved (`git -C vendor/em-profiles pull` + commit);
+// check:profiles fails while the submodule and the snapshot disagree.
 // =============================================================
 
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -35,6 +44,15 @@ export function scopeOf(m) {
   return { scope: COMMUNITY_KEYS.some(has) ? 'community' : 'project', scope_declared: false };
 }
 
+export const SUBMODULE = join(ROOT, 'vendor', 'em-profiles', 'profiles');
+export const SIBLING = resolve(ROOT, '..', 'em-profiles', 'profiles');
+
+/** The profiles/ folder the snapshot is written from: the first that exists. */
+export function profilesSource(env = process.env) {
+  const candidates = [env.EM_PROFILES_DIR, SIBLING, SUBMODULE].filter(Boolean);
+  return { src: candidates.find((p) => existsSync(p)) || null, candidates };
+}
+
 export function readProfiles(dir) {
   const out = [];
   for (const id of readdirSync(dir).sort()) {
@@ -48,8 +66,7 @@ export function readProfiles(dir) {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const candidates = [process.env.EM_PROFILES_DIR, resolve(ROOT, '..', 'em-profiles', 'profiles')].filter(Boolean);
-  const SRC = candidates.find((p) => existsSync(p));
+  const { src: SRC, candidates } = profilesSource();
   if (!SRC) {
     console.warn(`⚠️  sync-profiles: em-profiles not found (looked in: ${candidates.join(', ')}). Leaving ${DEST} as it is.`);
     process.exit(0);
