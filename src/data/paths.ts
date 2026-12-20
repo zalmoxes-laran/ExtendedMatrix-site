@@ -200,7 +200,7 @@ export const DOORS: readonly Door[] = [
       steps: [
         getStudio('Inspect a graph'),
         `${x(`${S}/how-to/files/open-save-recent.html`, 'Open the graph')}: em.json, or a GraphML of the 1.5 line.`,
-        `Window ▸ Inspect: ${x(`${S}/reference/windows.html`, 'one card per loaded graph')}.`,
+        `Window ▸ Inspect: ${x(`${S}/reference/inspect.html`, 'one card per loaded graph')}.`,
       ],
     },
     before: 'In 1.5, a graph is read in yEd with the EM palette, or loaded in EM Tools.',
@@ -281,12 +281,22 @@ export const EM_PATH = {
 // ── other communities and what is coming ────────────────────────────────────
 
 const P = 'https://github.com/ExtendedMatrix/em-profiles/tree/main/profiles';
-/** The profiles that exist in em-profiles (read 20 Dec 2026), with their own tagline. */
-export const PROFILES: readonly { id: string; name: string; tagline: string; href: string }[] = [
-  { id: 'geofisica', name: 'Geophysics', tagline: 'Geophysical slices as documents: GPR, ERT and more', href: `${P}/geofisica` },
-  { id: 'quote', name: 'Spot heights', tagline: 'Spot heights from cores, maps and testimonies', href: `${P}/quote` },
-  { id: 'starc', name: 'STARC · The Cyprus Institute', tagline: 'STARC and Derynia XML records into EM, mapped on CIDOC', href: `${P}/starc` },
+/** The profiles that exist in em-profiles (read 20 Dec 2026), with their own tagline.
+ *  MICRO-PT88 (E.D., 20 Dec 2026) · `scope`: a COMMUNITY's profile declares its
+ *  own way of reading (qualia, their vocabularies, extractor or document types:
+ *  geofisica, quote); a PROJECT's or a partner's package only maps its records
+ *  (starc). The same rule as EMStudio's row «Other communities»
+ *  (tools/em_extensions.py, profile_scope). */
+export type ProfileScope = 'community' | 'project';
+export const PROFILES: readonly { id: string; name: string; tagline: string; href: string; scope: ProfileScope }[] = [
+  { id: 'geofisica', name: 'Geophysics', tagline: 'Geophysical slices as documents: GPR, ERT and more', href: `${P}/geofisica`, scope: 'community' },
+  { id: 'quote', name: 'Spot heights', tagline: 'Spot heights from cores, maps and testimonies', href: `${P}/quote`, scope: 'community' },
+  { id: 'starc', name: 'STARC · The Cyprus Institute', tagline: 'STARC and Derynia XML records into EM, mapped on CIDOC', href: `${P}/starc`, scope: 'project' },
 ];
+/** «Other communities» shows only these */
+export const COMMUNITY_PROFILES = PROFILES.filter((p) => p.scope === 'community');
+/** the packages of a project or a partner: a row of their own */
+export const PROJECT_PROFILES = PROFILES.filter((p) => p.scope === 'project');
 /** Named by E.D., not yet in em-profiles: only the name. */
 export const PROFILES_COMING: readonly string[] = ['Conservation', 'Performing arts (EMN)'];
 

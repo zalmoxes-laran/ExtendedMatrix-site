@@ -8,7 +8,7 @@
  * that exist, and the names of what is coming (no details: lab embargo).
  */
 import Glyph from './Glyph.astro';
-import { DOORS, PROFILES, PROFILES_COMING, COMING_SOON } from '../data/paths';
+import { DOORS, COMMUNITY_PROFILES, PROJECT_PROFILES, PROFILES_COMING, COMING_SOON } from '../data/paths';
 import { tracks } from '../lib/tracks';
 const B = import.meta.env.BASE_URL.replace(/\/$/, '');
 const t = await tracks();
@@ -35,9 +35,15 @@ const small = (n: string) => n === 'ext' || n === 'comb' || n === 'br';
 <div class="doors__more">
   <p class="doors__row" data-profiles>
     <b>Other communities (profiles)</b>
-    {PROFILES.map((p) => <a href={p.href} target="_blank" rel="noopener" title={p.tagline}>{p.name}</a>)}
+    {COMMUNITY_PROFILES.map((p) => <a href={p.href} target="_blank" rel="noopener" title={p.tagline}>{p.name}</a>)}
     {PROFILES_COMING.map((n) => <span class="soon">{n} · coming soon</span>)}
   </p>
+  {PROJECT_PROFILES.length > 0 && (
+    <p class="doors__row" data-project-profiles>
+      <b>Projects and partners (packages)</b>
+      {PROJECT_PROFILES.map((p) => <a href={p.href} target="_blank" rel="noopener" title={p.tagline}>{p.name}</a>)}
+    </p>
+  )}
   <p class="doors__row" data-coming>
     <b>Coming soon in {t.preview.version}</b>
     {COMING_SOON.map((n) => <span class="soon">{n}</span>)}
