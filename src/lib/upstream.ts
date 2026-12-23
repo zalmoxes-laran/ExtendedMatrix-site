@@ -171,6 +171,7 @@ export const FONTI_VERSIONE: Record<string, () => Promise<string | null>> = {
   'em-tools-dev':  () => blenderRepoVersion('em_tools', 'dev'),
   'em-tools':      () => blenderRepoVersion('em_tools', 'stable'),
   'dsc-tools-dev': () => blenderRepoVersion('dsc_tools', 'dev'),
+  'dsc-tools':     () => blenderRepoVersion('dsc_tools', 'stable'),
   's3dgraphy-dev': () => pypiVersion('s3dgraphy', '1.6.0.dev'),
   's3dgraphy':     () => pypiVersion('s3dgraphy'),
   'emstudio':      () => latestGithubRelease(EMSTUDIO_REPO).then((r) => r?.version ?? null),
@@ -233,7 +234,7 @@ export function descriviFonte(v: unknown): string | null {
   const k = m[1];
   const nomi: Record<string, string> = {
     'em-tools-dev': 'Blender repo · dev', 'em-tools': 'Blender repo · stable',
-    'dsc-tools-dev': 'Blender repo · dev', 's3dgraphy-dev': 'PyPI · pre-release',
+    'dsc-tools-dev': 'Blender repo · dev', 'dsc-tools': 'Blender repo · stable', 's3dgraphy-dev': 'PyPI · pre-release',
     's3dgraphy': 'PyPI', 'emstudio': 'GitHub release',
   };
   if (nomi[k]) return nomi[k];
