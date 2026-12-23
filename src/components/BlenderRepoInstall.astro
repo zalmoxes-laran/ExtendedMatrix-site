@@ -56,8 +56,11 @@ function buildsFor(idx: any, id: string): Record<string, Record<string, string>>
   for (const e of (idx?.data ?? [])) {
     if (e.id !== id) continue;
     const plat = e.platforms?.[0];
-    const m = String(e.archive_url).match(/-(blender5\d)\.zip$/);
-    if (plat && m) (out[plat] = out[plat] ?? {})[m[1]] = e.archive_url;
+    // EM Tools names its packages blender44-50 / blender51plus since dev.13x
+    // (Dec 2026); the selector keeps the two old keys.
+    const m = String(e.archive_url).match(/-(blender5\d|blender44-50|blender51plus)\.zip$/);
+    const key = m ? ({ 'blender44-50': 'blender50', 'blender51plus': 'blender51' } as Record<string, string>)[m[1]] ?? m[1] : null;
+    if (plat && key) (out[plat] = out[plat] ?? {})[key] = e.archive_url;
   }
   return out;
 }
