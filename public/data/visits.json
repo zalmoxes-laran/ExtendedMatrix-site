@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-23T13:15:14Z",
+  "fetched_at": "2026-12-24T13:25:09Z",
   "range": {
     "start": "2026-06-02",
-    "end": "2026-12-23"
+    "end": "2026-12-24"
   },
-  "total": 8392,
-  "total_events": 1790,
+  "total": 8416,
+  "total_events": 1792,
   "countries": [
     {
       "code": "IT",
       "name": "Italy",
-      "count": 3676
+      "count": 3690
     },
     {
       "code": "US",
       "name": "United States",
-      "count": 999
+      "count": 1005
     },
     {
       "code": "ES",
@@ -66,7 +66,7 @@
     {
       "code": "SG",
       "name": "Singapore",
-      "count": 113
+      "count": 117
     },
     {
       "code": "AT",
