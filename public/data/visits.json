@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-24T13:25:09Z",
+  "fetched_at": "2026-12-25T13:13:00Z",
   "range": {
     "start": "2026-06-02",
-    "end": "2026-12-24"
+    "end": "2026-12-25"
   },
-  "total": 8416,
+  "total": 8421,
   "total_events": 1792,
   "countries": [
     {
