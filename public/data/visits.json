@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "fetched_at": "2026-12-26T12:35:08Z",
+  "fetched_at": "2026-12-27T12:47:17Z",
   "range": {
     "start": "2026-06-02",
-    "end": "2026-12-26"
+    "end": "2026-12-27"
   },
-  "total": 8429,
-  "total_events": 1793,
+  "total": 8446,
+  "total_events": 1798,
   "countries": [
     {
       "code": "IT",
       "name": "Italy",
-      "count": 3698
+      "count": 3699
     },
     {
       "code": "US",
       "name": "United States",
-      "count": 1005
+      "count": 1006
     },
     {
       "code": "ES",
@@ -31,7 +31,7 @@
     {
       "code": "GB",
       "name": "United Kingdom",
-      "count": 190
+      "count": 191
     },
     {
       "code": "TR",
@@ -54,14 +54,14 @@
       "count": 140
     },
     {
+      "code": "FR",
+      "name": "France",
+      "count": 133
+    },
+    {
       "code": "GR",
       "name": "Greece",
       "count": 132
-    },
-    {
-      "code": "FR",
-      "name": "France",
-      "count": 131
     },
     {
       "code": "SG",
