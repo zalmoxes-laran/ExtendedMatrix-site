@@ -44,6 +44,10 @@ const { only, channel: forceChannel = 'auto', compact = false } = Astro.props;
 const REPO = 'https://blender.extendedmatrix.org';
 const STABLE = `${REPO}/index.json`;
 const DEV = `${REPO}/dev/index.json`;
+// The dev channel the person ADDS to Blender lives on its own host: Blender names a
+// remote repository after its host, and /dev/ on the same host became «….001».
+// The build still reads the index from /dev/ (same content, built by the same script).
+const DEV_PUBLIC = 'https://dev.blender.extendedmatrix.org/index.json';
 
 async function fetchChannel(url: string): Promise<any | null> {
   try { const r = await fetch(url); return r.ok ? await r.json() : null; }
@@ -96,7 +100,7 @@ const allTools = DEFS.map((t) => {
     id: t.id, name: t.name, summary: t.summary, releases: t.releases,
     version: sample ? sample.version : null,
     channel,
-    repoUrl: channel === 'dev' ? DEV : STABLE,
+    repoUrl: channel === 'dev' ? DEV_PUBLIC : STABLE,
     builds,
     hasBuilds: Object.keys(builds).length > 0,
   };
@@ -133,7 +137,7 @@ const OS_OPTS = [
       {forceChannel === 'dev' && (
         <>
           {' '}This card serves the <strong>dev channel</strong>
-          {' '}(<code>{DEV}</code>), so Blender will follow the
+          {' '}(<code>{DEV_PUBLIC}</code>), so Blender will follow the
           {' '}<code>v1.6.0-dev.N</code> stream and update as new dev
           {' '}releases ship. For a stable build, see
           {' '}<a href="/versions/1-5/">EM 1.5 LTS</a>.
